@@ -173,6 +173,24 @@ class ApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_server(host="0.0.0.0", port=0, db_path=Path(self.temp.name) / "never.sqlite3")
 
+    def test_defensive_security_headers_and_null_byte_path(self):
+        """Verify defensive HTTP headers on HTML/API responses and 404 on null-byte static paths."""
+        for path in ("/", "/api/demo/info"):
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            conn.request("GET", path)
+            response = conn.getresponse()
+            response.read()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+            self.assertEqual(response.getheader("X-Frame-Options"), "DENY")
+            self.assertEqual(response.getheader("Referrer-Policy"), "no-referrer")
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            csp = response.getheader("Content-Security-Policy") or ""
+            self.assertIn("default-src 'self'", csp)
+            self.assertIn("frame-ancestors 'none'", csp)
+            conn.close()
+        self.assertEqual(self.call("GET", "/%00")[0], 404)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -82,6 +82,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(length))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         # Enforce strict Content Security Policy forbidding foreign script execution and framing
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -227,6 +228,8 @@ class Handler(BaseHTTPRequestHandler):
         Guarantees path containment within the STATIC or DOCS directories to avert directory traversal.
         """
         path = unquote(path)
+        if "\x00" in path:
+            raise DomainError(404, "not_found", "This file is not available.")
         if path.startswith("/docs/"):
             name = path.removeprefix("/docs/")
             if name not in DOC_NAMES:
