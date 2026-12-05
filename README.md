@@ -1,5 +1,7 @@
 # Access Lab
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/enki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/enki/actions/workflows/ci.yml)
+
 An independent portfolio prototype connecting team-seat requests, cost previews, simulated billing, access, and notifications.
 
 **Status:** Local portfolio demonstration  
@@ -32,6 +34,10 @@ python3 -m unittest discover -s tests -v
 | [docs/](docs/) | Project documentation, decisions, and reference material (12 tracked entries). |
 | [tests/](tests/) | Automated checks and test fixtures (3 tracked entries). |
 | [verification/](verification/) | Recorded verification evidence and supporting checks (17 tracked entries). |
+
+## Live Verification Proof
+
+![Real live verification of enki](assets/live-run-screenshot.png)
 
 ## Scope and current limits
 
